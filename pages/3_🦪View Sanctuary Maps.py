@@ -5,6 +5,7 @@ import pandas as pd
 import warnings
 from utils import maps
 from utils import text
+from utils import ui
 from utils import data
 
 # Suppress warnings
@@ -59,11 +60,11 @@ col1, col2 = st.columns([10,5])
 
 with col1:
     #MAP
-    maps.display_map(sanctuary1, filtered_material1, 600, 600)
+    ui.display_map(sanctuary1, filtered_material1, 600, 600)
 
 with col2:
     #SANCTUARY SITE INFORMATION
-    maps.site_info(sanctuary1)
+    ui.site_info(sanctuary1)
 
     st.info("""
     *Permit acreage is the boundary area delineated as protected habitat under NC law

@@ -6,6 +6,7 @@ import warnings
 from utils import maps
 from utils import densityhistograms
 from utils import text
+from utils import ui
 from utils import data
 
 # Suppress warnings
@@ -171,10 +172,10 @@ with col1:
     densityhistograms.make_histogram(df_selection1, histogram_df1, max_y_value)
 
     #SANCTUARY SITE 1 INFORMATION
-    maps.site_info(sanctuary1)
+    ui.site_info(sanctuary1)
     
     #MAP 1
-    maps.display_map(sanctuary1, filtered_material1, 500, 450)
+    ui.display_map(sanctuary1, filtered_material1, 500, 450)
    
 
 with col2:
@@ -204,7 +205,7 @@ with col3:
     densityhistograms.make_histogram(df_selection2, histogram_df2, max_y_value)
 
     #SANCTUARY SITE 2 INFORMATION
-    maps.site_info(sanctuary2)
+    ui.site_info(sanctuary2)
     
     #MAP 2
-    maps.display_map(sanctuary2, filtered_material2, 500, 450)
+    ui.display_map(sanctuary2, filtered_material2, 500, 450)
