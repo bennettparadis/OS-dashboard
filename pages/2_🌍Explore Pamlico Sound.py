@@ -1,14 +1,13 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-import json
-import geopandas as gpd
 from utils import text
+from utils import data
 
 # Load data
-df = pd.read_csv('data/2019-2025_oyster_densities.csv')
-OSMaterial = gpd.read_file("data/OS_material_storymap.shp")
-OSBoundaries = gpd.read_file("data/permit_boundaries.shp")
+df = data.load_densities()
+OSMaterial = data.load_materials()
+OSBoundaries = data.load_permit_boundaries()
 
 # PAGE SETUP
 text.tab_display()

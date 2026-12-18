@@ -31,13 +31,12 @@ avg_densities = np.array([
     [2022, 811, 59, 450, 302], 
     [2023, 1159, 124, 811, 398],
     [2024, 1347, 169, 728, 684],
-    [2025, 1197, 99, 543, 542]
+    [2025, 1060, 102, 565, 484],  # means computed from data/2019-2026_oyster_densities.csv
+    [2026, 1144, 59, 516, 569]
 ])
 
 avg_dens_df = pd.DataFrame(avg_densities, columns=['Year', 'Total', 'Legal', 'Sublegal', 'Spat'])
 
-
-df = pd.read_csv('data/OSdata_extractions.csv')
 
 st.sidebar.subheader("Choose a year below to alter the donut chart on the right.")
 year = st.sidebar.selectbox(

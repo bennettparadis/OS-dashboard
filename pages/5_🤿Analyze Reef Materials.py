@@ -4,6 +4,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import statsmodels.api as sm
 from utils import text
+from utils import data
 
 # Tab display 
 st.set_page_config(page_title="NC Oyster Sanctuary Data", page_icon=":oyster:", layout="wide")
@@ -29,7 +30,7 @@ with st.expander("Scatterplot Instructions"):
 """)
 
 #import data
-df = pd.read_csv("data/2019-2025_oyster_densities.csv")
+df = data.load_densities()
 
 # Sidebar setup
 st.sidebar.header("Apply filters to edit the dataset and change the graphs.")

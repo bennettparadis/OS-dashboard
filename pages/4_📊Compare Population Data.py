@@ -2,11 +2,11 @@ import streamlit as st
 import plotly.express as px
 import numpy as np
 import pandas as pd
-import geopandas as gpd
 import warnings
 from utils import maps
 from utils import densityhistograms
 from utils import text
+from utils import data
 
 # Suppress warnings
 warnings.filterwarnings('ignore')
@@ -15,10 +15,10 @@ warnings.filterwarnings('ignore')
 st.set_page_config(page_title="NC Oyster Sanctuary Data", page_icon=":oyster:", layout="wide")
 
 #IMPORT OS DATA (densities and extraction samples)
-df = pd.read_csv("data/2019-2025_oyster_densities.csv")
+df = data.load_densities()
 
-histdata = pd.read_csv("data/OSdata_extractions.csv")
-OSMaterial = gpd.read_file("data/OS_material_storymap.shp")
+histdata = data.load_extractions()
+OSMaterial = data.load_materials()
 
 # --- MAINPAGE ---
 text.display_text("📊Compare Population Data", font_size=50, font_weight='bold')
