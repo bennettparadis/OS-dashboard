@@ -26,20 +26,24 @@ makes that dataset explorable and interactive.
 ## Getting Started
 ### Run locally
 pip install -r requirements.txt
-streamlit run app.py
+streamlit run Main.py
+
+### Run tests
+pip install -r requirements-dev.txt
+pytest
 
 ### Dependencies
-- Python 3.11.7
-- streamlit==1.36.0
-- numpy==2.0.0
-- pandas==2.2.2
-- geopandas==1.0.0
-- plotly==5.22.0
-- pydeck==0.9.1
-- statsmodels
+- Python 3.11
+- streamlit==1.68.0
+- plotly==7.2.0
+- pandas==3.1.2
+- numpy==2.4.6
+- geopandas==1.2.1
+- statsmodels==0.15.0
+- pillow==13.0.0
 
 ## Data
 - GIS Shapefile of Oyster Sanctuary Reefs
-- Annual SCUBA survey data from NC oyster sanctuaries (2019-2025) 
+- Annual SCUBA survey data from NC oyster sanctuaries (2019-2026) 
 Data collected and maintained by NCDMF's Habitat Enhancement Section.
 
