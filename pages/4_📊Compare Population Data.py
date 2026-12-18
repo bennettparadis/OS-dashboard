@@ -2,15 +2,11 @@ import streamlit as st
 import plotly.express as px
 import numpy as np
 import pandas as pd
-import warnings
 from utils import maps
 from utils import densityhistograms
 from utils import text
 from utils import ui
 from utils import data
-
-# Suppress warnings
-warnings.filterwarnings('ignore')
 
 # Tab display 
 st.set_page_config(page_title="NC Oyster Sanctuary Data", page_icon=":oyster:", layout="wide")
@@ -74,13 +70,13 @@ material_type1 = st.sidebar.multiselect(
     key=12
 )
 
-df_selection1 = df.query(
-    "Year == @year1 & OS_Name == @sanctuary1 & Material == @material_type1"
-)
+df_selection1 = df[
+    (df["Year"] == year1) & (df["OS_Name"] == sanctuary1) & (df["Material"].isin(material_type1))
+]
 
-hist_selection1 = histdata.query(
-    "Year == @year1 & OS_Name ==@sanctuary1 & Material == @material_type1"
-)
+hist_selection1 = histdata[
+    (histdata["Year"] == year1) & (histdata["OS_Name"] == sanctuary1) & (histdata["Material"].isin(material_type1))
+]
 
 st.sidebar.header("Selection 2:")
 
@@ -106,13 +102,13 @@ material_type2 = st.sidebar.multiselect(
     key=22
 )
 
-df_selection2 = df.query(
-    "Year == @year2 & OS_Name == @sanctuary2 & Material == @material_type2"
-)
+df_selection2 = df[
+    (df["Year"] == year2) & (df["OS_Name"] == sanctuary2) & (df["Material"].isin(material_type2))
+]
 
-hist_selection2 = histdata.query(
-    "Year == @year2 & OS_Name ==@sanctuary2 & Material == @material_type2"
-)
+hist_selection2 = histdata[
+    (histdata["Year"] == year2) & (histdata["OS_Name"] == sanctuary2) & (histdata["Material"].isin(material_type2))
+]
 
 # Filter the GeoDataFrame based on the selected sanctuary
 filtered_material1 = OSMaterial[OSMaterial['OS_Site'] == sanctuary1]

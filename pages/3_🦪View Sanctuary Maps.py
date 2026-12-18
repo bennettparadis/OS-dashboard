@@ -2,14 +2,10 @@ import streamlit as st
 import plotly.express as px
 import numpy as np
 import pandas as pd
-import warnings
 from utils import maps
 from utils import text
 from utils import ui
 from utils import data
-
-# Suppress warnings
-warnings.filterwarnings('ignore')
 
 #PAGE SETUP
 text.tab_display()

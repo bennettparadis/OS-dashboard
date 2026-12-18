@@ -103,7 +103,7 @@ def make_histogram(data_selection, histogram_df, max_y):
             yref="y"
         )
 
-        st.plotly_chart(hist_plot, use_container_width=True)
+        st.plotly_chart(hist_plot, width="stretch")
     
     else:
         st.warning("No population data available.")

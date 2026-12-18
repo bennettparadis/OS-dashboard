@@ -46,9 +46,7 @@ year = st.sidebar.selectbox(
 )
 
 
-df_selection = avg_dens_df.query(
-    "Year == @year"
-)
+df_selection = avg_dens_df[avg_dens_df["Year"] == year]
 
 col1, col2 = st.columns([0.8,1])
 
@@ -114,7 +112,7 @@ with col2:
     )
 
     # Displaying the figure in Streamlit
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     text.display_text(
         "This donut chart illustrates the average proportion of each oyster size class found across all sanctuaries in a given year. Hover over the plot to view the approximate density for each size class. Select a year in the sidebar to change the data & the graph."
