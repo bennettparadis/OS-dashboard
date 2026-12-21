@@ -30,6 +30,7 @@ with st.expander("Instructions"):
 
 #IMPORT OS DATA (densities and extraction samples)
 OSMaterial = data.load_materials()
+OSBoundaries = data.load_permit_boundaries()
 df = data.load_densities()
 
 # ----- SIDE BAR -----
@@ -51,12 +52,13 @@ sanctuary1 = st.sidebar.selectbox(
 
 # Filter the GeoDataFrame based on the selected sanctuary
 filtered_material1 = OSMaterial[OSMaterial['OS_Site'] == sanctuary1]
+filtered_permit1 = OSBoundaries[OSBoundaries['OS_Name'] == sanctuary1]
 
 col1, col2 = st.columns([10,5])
 
 with col1:
     #MAP
-    ui.display_map(sanctuary1, filtered_material1, 600, 600)
+    ui.display_map(sanctuary1, filtered_material1, 600, 600, filtered_permit1)
 
 with col2:
     #SANCTUARY SITE INFORMATION

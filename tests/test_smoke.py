@@ -82,16 +82,45 @@ def test_material_map_builds(sanctuary):
     fig = maps.material_map(subset, height=600, width=600)
 
     assert {t.type for t in fig.data} == {"choroplethmap"}
-    assert fig.layout.map.style == "carto-positron"
+    assert fig.layout.map.style == "satellite"
     min_lon, min_lat, max_lon, max_lat = subset.total_bounds
     assert min_lat <= fig.layout.map.center.lat <= max_lat
     assert min_lon <= fig.layout.map.center.lon <= max_lon
     assert 10 < fig.layout.map.zoom <= 20
 
 
+def test_load_permit_boundaries():
+    gdf = data.load_permit_boundaries()
+    assert gdf.crs.to_epsg() == 4326
+    assert set(data.PERMIT_COLUMNS) <= set(gdf.columns)
+    assert set(gdf["OS_Name"]) == set(maps.OS_dict)
+
+
+@pytest.mark.parametrize("sanctuary", sorted(maps.OS_dict))
+def test_material_map_draws_permit_beneath_materials(sanctuary):
+    materials = data.load_materials()
+    permits = data.load_permit_boundaries()
+    subset = materials[materials["OS_Site"] == sanctuary]
+    permit = permits[permits["OS_Name"] == sanctuary]
+    fig = maps.material_map(subset, height=600, width=600, permits=permit)
+
+    # The permit layer is the first (lowest) trace and never takes the hover.
+    assert fig.data[0].name == "Permit Boundary"
+    assert fig.data[0].hoverinfo == "skip"
+    assert all(t.name != "Permit Boundary" for t in fig.data[1:])
+    min_lon, min_lat, max_lon, max_lat = permit.total_bounds
+    assert min_lat <= fig.layout.map.center.lat <= max_lat
+    assert min_lon <= fig.layout.map.center.lon <= max_lon
+
+
 def test_material_map_rejects_empty():
     with pytest.raises(ValueError):
         maps.material_map(data.load_materials().iloc[0:0])
+    with pytest.raises(ValueError):
+        maps.material_map(
+            data.load_materials().iloc[0:0],
+            permits=data.load_permit_boundaries().iloc[0:0],
+        )
 
 
 def test_view_from_bounds_zooms_out_for_larger_area():
