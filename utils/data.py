@@ -34,6 +34,7 @@ DENSITY_COLUMNS = [
 ]
 EXTRACTION_COLUMNS = ["Year", "OS_Name", "Material", "Site", "LVL"]
 MATERIAL_COLUMNS = ["OS_Site", "Material", "geometry"]
+PERMIT_COLUMNS = ["OS_Name", "Acreage", "geometry"]
 
 WGS84 = "EPSG:4326"
 
@@ -106,6 +107,15 @@ def clean_materials(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     return gdf.to_crs(WGS84)
 
 
+def clean_permit_boundaries(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Validate the sanctuary permit boundary polygons and reproject to WGS84."""
+    _require_columns(gdf, PERMIT_COLUMNS, "Permit boundary shapefile")
+    gdf = _strip_names(gdf.copy(), "OS_Name")
+    if gdf.crs is None:
+        raise ValueError("Permit boundary shapefile has no CRS")
+    return gdf.to_crs(WGS84)
+
+
 @st.cache_data
 def load_densities() -> pd.DataFrame:
     return clean_densities(pd.read_csv(DENSITIES_CSV))
@@ -124,4 +134,4 @@ def load_materials() -> gpd.GeoDataFrame:
 
 @st.cache_data
 def load_permit_boundaries() -> gpd.GeoDataFrame:
-    return gpd.read_file(PERMIT_SHP).to_crs(WGS84)
+    return clean_permit_boundaries(gpd.read_file(PERMIT_SHP))

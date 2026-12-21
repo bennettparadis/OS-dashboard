@@ -129,7 +129,7 @@ OS_dict = {
         'developed':96.4,
         'aggregate': '93,000',
         'established':2024,
-        'recent':2025,
+        'recent':2026,
         'materials':['Marl'],
     },
     'Brant Island': {
@@ -137,7 +137,7 @@ OS_dict = {
         'developed':49.3,
         'aggregate': '46,500',
         'established':2024,
-        'recent':2025,
+        'recent':2026,
         'materials':['Granite', 'Marl'],
     },
      'Gull Shoal': {
@@ -164,6 +164,12 @@ MATERIAL_COLORS = {
     'Reef Ball': '#FF6692',
 }
 transparency_value = 0.7
+
+# Permit boundary styling: a bright outline that reads on satellite imagery,
+# with a faint fill so the boundary area is visible without hiding materials.
+PERMIT_LINE_COLOR = '#FFFF00'
+PERMIT_LINE_WIDTH = 2
+PERMIT_FILL = 'rgba(255, 255, 0, 0.08)'
 
 # Shapefile column -> label shown on hover
 HOVER_LABELS = {
@@ -207,35 +213,89 @@ def view_from_bounds(bounds, width: int, height: int, padding: float = 0.1):
     return center, round(min(zooms), 2)
 
 
-def material_map(materials: gpd.GeoDataFrame, height: int = 600, width: int = 600) -> go.Figure:
+def _to_wgs84(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    if gdf.crs is not None and gdf.crs.to_epsg() != 4326:
+        return gdf.to_crs(epsg=4326)
+    return gdf
+
+
+def permit_boundary_trace(permits: gpd.GeoDataFrame) -> go.Choroplethmap:
+    """Outline of the permit boundary polygons, with a faint fill.
+
+    The trace ignores the cursor (``hoverinfo='skip'``) so it never takes a
+    hover or click meant for a material polygon; the permit acreage is shown
+    in the site info panel instead.
+    """
+    permits = _to_wgs84(permits).reset_index(drop=True)
+    return go.Choroplethmap(
+        geojson=permits.__geo_interface__,
+        locations=[str(i) for i in permits.index],
+        featureidkey="id",
+        z=[0] * len(permits),
+        colorscale=[[0, PERMIT_FILL], [1, PERMIT_FILL]],
+        showscale=False,
+        marker=dict(line=dict(color=PERMIT_LINE_COLOR, width=PERMIT_LINE_WIDTH)),
+        name="Permit Boundary",
+        showlegend=True,
+        hoverinfo="skip",
+    )
+
+
+def material_map(
+    materials: gpd.GeoDataFrame,
+    height: int = 600,
+    width: int = 600,
+    permits: gpd.GeoDataFrame | None = None,
+) -> go.Figure:
     """Choropleth of reef material polygons for one sanctuary.
 
     ``materials`` holds the polygons to draw (already filtered to one
-    sanctuary). ``width``/``height`` are used to fit the zoom to the data;
-    the figure is drawn at ``height`` and stretched to its container's width.
+    sanctuary; may be empty if a permit boundary is given). ``permits``, if
+    given, holds that sanctuary's permit boundary; it is drawn beneath the
+    materials so they stay clickable. ``width``/
+    ``height`` are used to fit the zoom to the data; the figure is drawn at
+    ``height`` and stretched to its container's width.
     """
-    if materials.empty:
-        raise ValueError("No material polygons to map")
-    if materials.crs is not None and materials.crs.to_epsg() != 4326:
-        materials = materials.to_crs(epsg=4326)
+    has_permits = permits is not None and not permits.empty
+    if materials.empty and not has_permits:
+        raise ValueError("No material or permit polygons to map")
+    materials = _to_wgs84(materials)
+
+    # Fit the view to the permit boundary too, since it can extend well
+    # beyond the developed area.
+    layers = [materials] if not materials.empty else []
+    if has_permits:
+        layers.append(_to_wgs84(permits))
+    all_bounds = [g.total_bounds for g in layers]
+    bounds = [min(b[0] for b in all_bounds), min(b[1] for b in all_bounds),
+              max(b[2] for b in all_bounds), max(b[3] for b in all_bounds)]
 
     materials = materials.rename(columns=HOVER_LABELS)
-    center, zoom = view_from_bounds(materials.total_bounds, width, height)
+    center, zoom = view_from_bounds(bounds, width, height)
 
-    fig = px.choropleth_map(
-        materials,
-        geojson=materials.__geo_interface__,
-        locations=materials.index,
-        color="Material",
-        color_discrete_map=MATERIAL_COLORS,
-        map_style="satellite",
-        center=center,
-        zoom=zoom,
-        opacity=transparency_value,
-        height=height,
-        width=width,
-        hover_data=list(HOVER_LABELS.values()),
-    )
+    if materials.empty:
+        # Permit boundary only (e.g. a site with no material survey yet).
+        fig = go.Figure()
+        fig.update_layout(
+            map=dict(style="satellite", center=center, zoom=zoom),
+            height=height,
+            width=width,
+        )
+    else:
+        fig = px.choropleth_map(
+            materials,
+            geojson=materials.__geo_interface__,
+            locations=materials.index,
+            color="Material",
+            color_discrete_map=MATERIAL_COLORS,
+            map_style="satellite",
+            center=center,
+            zoom=zoom,
+            opacity=transparency_value,
+            height=height,
+            width=width,
+            hover_data=list(HOVER_LABELS.values()),
+        )
 
     fig.update_layout(
         legend=dict(
@@ -257,4 +317,10 @@ def material_map(materials: gpd.GeoDataFrame, height: int = 600, width: int = 60
     fig.update_traces(
         hoverlabel=dict(bgcolor='white', font=dict(color='black', size=14))
     )
+
+    if has_permits:
+        # Traces are drawn in order, so putting the permit trace first
+        # places it underneath every material layer.
+        fig.add_trace(permit_boundary_trace(permits))
+        fig.data = (fig.data[-1], *fig.data[:-1])
     return fig

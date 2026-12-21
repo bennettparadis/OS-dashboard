@@ -14,12 +14,17 @@ def site_info(sanctuary_selection):
     st.markdown(f'<p style="font-size:18px; font-family: Arial, sans-serif;">Total Aggregate Rock: {info["aggregate"]} tons</p>', unsafe_allow_html=True)
 
 
-def display_map(sanctuary_selection, filtered_materials, height, width):
+def display_map(sanctuary_selection, filtered_materials, height, width, filtered_permits=None):
     st.subheader(f"Map of {sanctuary_selection}")
 
-    if filtered_materials.empty:
+    no_permits = filtered_permits is None or filtered_permits.empty
+    if filtered_materials.empty and no_permits:
         st.warning("No map data available for the selected sanctuary.")
         return
+    if filtered_materials.empty:
+        st.info("No material polygons are available for this sanctuary yet; showing the permit boundary only.")
 
-    fig = maps.material_map(filtered_materials, height=height, width=width)
+    fig = maps.material_map(
+        filtered_materials, height=height, width=width, permits=filtered_permits
+    )
     st.plotly_chart(fig, width="stretch")
