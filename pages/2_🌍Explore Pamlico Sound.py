@@ -27,6 +27,11 @@ MAX_BAR_HEIGHT_M = 3000      # height of the tallest bar, in meters
 # Light yellow -> orange -> dark red, for low -> high density
 COLOR_STOPS = [(255, 237, 160), (253, 141, 60), (189, 0, 38)]
 
+# Permit boundary outline, with a faint fill so the protected area shows
+# without hiding the materials or density columns.
+BOUNDARY_LINE_COLOR = [0, 90, 160, 230]
+BOUNDARY_FILL_COLOR = [0, 90, 160, 25]
+
 st.markdown(
     """
     <div style="text-align: center;">
@@ -69,6 +74,12 @@ def load_material_geojson(path: str) -> dict:
 
 
 @st.cache_data
+def load_boundary_geojson(path: str) -> dict:
+    boundaries = gpd.read_file(path).to_crs(epsg=4326)
+    return boundaries.__geo_interface__
+
+
+@st.cache_data
 def load_sanctuary_labels(path: str) -> pd.DataFrame:
     boundaries = gpd.read_file(path)
     # Compute centroids in a projected (meter-based) CRS, then convert to
@@ -100,6 +111,7 @@ def density_to_color(values: pd.Series, vmax: float) -> list:
 
 df = load_densities(DENSITY_CSV)
 material_geojson = load_material_geojson(MATERIAL_SHP)
+boundary_geojson = load_boundary_geojson(BOUNDARY_SHP)
 label_data = load_sanctuary_labels(BOUNDARY_SHP)
 
 # ---------------------------------------------------------------------------
@@ -153,6 +165,16 @@ text_layer = pdk.Layer(
     get_color=[0, 0, 0, 255],
     get_size=16,
     get_alignment_baseline="'top'",
+)
+
+# Not pickable, so hovering always reaches the density columns above it.
+boundary_layer = pdk.Layer(
+    "GeoJsonLayer",
+    data=boundary_geojson,
+    get_fill_color=BOUNDARY_FILL_COLOR,
+    get_line_color=BOUNDARY_LINE_COLOR,
+    line_width_min_pixels=2,
+    pickable=False,
 )
 
 material_layer = pdk.Layer(
@@ -210,7 +232,8 @@ deck = pdk.Deck(
         zoom=11.2,
         pitch=pitch,
     ),
-    layers=[material_layer, density_layer, text_layer],
+    # Drawn in order: permit boundaries at the bottom, labels on top.
+    layers=[boundary_layer, material_layer, density_layer, text_layer],
     tooltip=tooltip,
 )
 
