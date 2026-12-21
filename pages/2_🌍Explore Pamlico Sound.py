@@ -39,7 +39,7 @@ st.markdown(
 st.markdown(
     """
     <div style="text-align: center;">
-        <p style="font-size:20px;">Welcome to North Carolina's Pamlico Sound -- home to 15 oyster sanctuaries spanning 563 acres of protected subtidal habitat. Every year NCDMF's Habitat & Enhancement dive team visits each sanctuary to collect oyster density estimates all around the reefs which are then used for further analysis and to quantify reef performance.</p>
+        <p style="font-size:20px;">Welcome to North Carolina's Pamlico Sound -- home to 17 oyster sanctuaries spanning 789 acres of protected subtidal habitat. Every year NCDMF's Habitat & Enhancement dive team visits each sanctuary to collect oyster density estimates all around the reefs which are then used for further analysis and to quantify reef performance.</p>
     </div>
     """,
     unsafe_allow_html=True,
