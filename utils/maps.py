@@ -228,7 +228,7 @@ def material_map(materials: gpd.GeoDataFrame, height: int = 600, width: int = 60
         locations=materials.index,
         color="Material",
         color_discrete_map=MATERIAL_COLORS,
-        map_style="carto-positron",
+        map_style="satellite",
         center=center,
         zoom=zoom,
         opacity=transparency_value,
